@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aumann Game Printouts</title>
+  <meta name="description" content="Generate printable trivia cards and a quizmaster sheet for the Aumann Agreement Game." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="no-print">
+    <h1>Aumann Agreement Game &mdash; Card Generator</h1>
+    <p class="lede">
+      Pick some trivia settings, generate cards, and print them (or "Save as PDF").
+      Cut out the cards and hand one to each player; the quizmaster keeps the answer sheet.
+      Based on the
+      <a href="https://www.lesswrong.com/posts/nmwog5hGidZniDDpR/aumann-agreement-game" target="_blank" rel="noopener">Aumann Agreement Game</a>,
+      using questions from <a href="https://opentdb.com/" target="_blank" rel="noopener">OpenTDB</a>.
+    </p>
+  </header>
+
+  <form id="config" class="controls no-print">
+    <div class="field">
+      <label for="amount">Questions</label>
+      <input type="number" id="amount" min="1" max="50" value="10" />
+      <small>Max 50 per batch (OpenTDB limit).</small>
+    </div>
+
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category">
+        <option value="">Any category</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="difficulty">Difficulty</label>
+      <select id="difficulty">
+        <option value="">Any</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="players">Players</label>
+      <input type="number" id="players" min="4" max="20" value="4" />
+      <small>4 answers per question; more players duplicate wrong answers.</small>
+    </div>
+
+    <div class="field">
+      <label for="perpage">Cards per page</label>
+      <select id="perpage">
+        <option value="16" selected>16 (4&times;4)</option>
+        <option value="9">9 (3&times;3)</option>
+        <option value="4">4 (2&times;2)</option>
+      </select>
+    </div>
+
+    <div class="field checkbox">
+      <label><input type="checkbox" id="skiplong" /> Skip long answers (&ge;20 chars)</label>
+      <small>Off by default &mdash; long answers wrap and shrink instead.</small>
+    </div>
+
+    <div class="actions">
+      <button type="submit" id="generate">Generate cards</button>
+      <button type="button" id="print-cards" disabled>Print cards</button>
+      <button type="button" id="print-quizmaster" disabled>Print quizmaster sheet</button>
+    </div>
+  </form>
+
+  <p id="status" class="status no-print" role="status" aria-live="polite"></p>
+
+  <main id="output" hidden>
+    <section id="quizmaster-section">
+      <h2 class="no-print">Quizmaster's Sheet</h2>
+      <ul id="quizmaster"></ul>
+    </section>
+
+    <section id="cards-section">
+      <h2 class="no-print">Player Cards</h2>
+      <div id="cards"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+/* ---------- Screen styles ---------- */
+
+:root {
+  --ink: #1a1a1a;
+  --muted: #555;
+  --line: #ccc;
+  --accent: #2b6cb0;
+  --bg: #f7f7f5;
+  /* Card geometry, shared by screen preview and print. Overridden per
+     "cards per page" choice via the data-perpage attribute below. */
+  --card-cols: 4;
+  --card-rows: 4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.4;
+}
+
+header h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+.lede { margin: 0 0 1rem; color: var(--muted); max-width: 60ch; }
+a { color: var(--accent); }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-end;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  max-width: 900px;
+}
+
+.field { display: flex; flex-direction: column; gap: .25rem; }
+.field label { font-weight: 600; font-size: .9rem; }
+.field small { color: var(--muted); font-size: .75rem; max-width: 22ch; }
+.field.checkbox { justify-content: flex-end; }
+.field.checkbox label { font-weight: 400; display: flex; align-items: center; gap: .4rem; }
+
+input[type="number"], select {
+  font: inherit;
+  padding: .4rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  min-width: 8rem;
+}
+
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: .5rem .9rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.05); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+#print-cards, #print-quizmaster { background: #fff; color: var(--accent); }
+
+.status { min-height: 1.2em; margin: 1rem 0; color: var(--muted); }
+.status.error { color: #b91c1c; font-weight: 600; }
+
+main { margin-top: 1.5rem; }
+main h2 { font-size: 1.15rem; margin: 1.5rem 0 .75rem; }
+
+#quizmaster { max-width: 800px; padding-left: 0; list-style: none; }
+#quizmaster li { margin-bottom: .5rem; }
+#quizmaster .qref { font-variant: small-caps; font-weight: 700; letter-spacing: .05em; }
+#quizmaster .correct { color: var(--muted); }
+
+/* Card grid — same box model on screen and paper so the preview matches print. */
+#cards {
+  display: grid;
+  grid-template-columns: repeat(var(--card-cols), 1fr);
+  gap: 4px;
+  max-width: 900px;
+}
+
+.card {
+  border: 1px dashed #999;
+  border-radius: 4px;
+  padding: .5rem;
+  min-height: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  overflow: hidden;
+}
+.card .qlabel {
+  font-variant: small-caps;
+  font-size: .7rem;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+.card .answer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-style: italic;
+  font-size: 1rem;
+  padding: .25rem;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+/* Long answers shrink so they still fit the card instead of being dropped. */
+.card .answer.long { font-size: .8rem; }
+.card .answer.xlong { font-size: .65rem; }
+
+/* ---------- Print styles ---------- */
+
+@page { size: A4; margin: 10mm; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .no-print { display: none !important; }
+  #output[hidden] { display: block; }
+
+  main { margin: 0; }
+
+  /* By default both sheets print. Body classes let the Print buttons narrow
+     output to just cards or just the quizmaster sheet. */
+  body.print-cards-only #quizmaster-section { display: none; }
+  body.print-quizmaster-only #cards-section { display: none; }
+
+  /* Each sheet starts on its own page. */
+  #cards-section { break-before: page; page-break-before: always; }
+  body.print-cards-only #cards-section,
+  body.print-quizmaster-only #quizmaster-section { break-before: auto; page-break-before: auto; }
+
+  #cards {
+    max-width: none;
+    /* Fill the printable page: N rows of the chosen column count per sheet. */
+    grid-auto-rows: calc((297mm - 20mm) / var(--card-rows));
+  }
+  .card {
+    background: #fff;
+    min-height: 0;
+  }
+  #quizmaster { max-width: none; }
+}
