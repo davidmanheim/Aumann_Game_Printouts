@@ -76,7 +76,7 @@ prepend_file = open("Header.tex.part","r")
 prepend_data = prepend_file.read()
 prepend_file.close
 
-with io.open("Output\Quizmaster_Sheet_v." + T + ".tex", 'w+', encoding="utf-8") as f:
+with io.open("Output/Quizmaster_Sheet_v." + T + ".tex", 'w+', encoding="utf-8") as f:
 
     f.write('\documentclass{article} \n \\usepackage{labels} \n \n')
     f.write('\\begin{document} \n')
@@ -93,7 +93,7 @@ os.system("pdflatex -interaction=nonstopmode -output-directory=Output " + "\"Out
 
     #Now, the answers.
 
-with io.open("Output\Answers_v." + T + ".tex", 'w+', encoding="utf-8") as f:
+with io.open("Output/Answers_v." + T + ".tex", 'w+', encoding="utf-8") as f:
     f.write(prepend_data)
     f.write('\\begin{document} \n \\newpage')
 
